@@ -1,0 +1,516 @@
+<!-- frontend/parent-register.html -->
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Registration - ECD Digital Growth Passport</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .register-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            margin-top: 60px;
+        }
+        
+        .register-card {
+            max-width: 600px;
+            width: 100%;
+            padding: 2.5rem;
+            border-radius: 30px;
+        }
+        
+        .register-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .register-header img {
+            height: 80px;
+            margin-bottom: 1rem;
+        }
+        
+        .register-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--glass-border);
+            z-index: 1;
+        }
+        
+        .step {
+            position: relative;
+            z-index: 2;
+            background: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .step.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .step.completed {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        
+        .form-step {
+            display: none;
+        }
+        
+        .form-step.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+        
+        .btn-secondary {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--hover-bg);
+        }
+        
+        .success-message {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .success-message i {
+            font-size: 5rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+        
+        .success-message h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .success-message .child-id {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--glass-bg);
+            border-radius: 10px;
+        }
+        
+        .consent-box {
+            padding: 1rem;
+            border-radius: 10px;
+            background: var(--glass-bg);
+            margin-bottom: 1.5rem;
+        }
+        
+        .consent-box label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .info-text {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg">
+        <div class="gradient-sphere"></div>
+        <div class="gradient-sphere-2"></div>
+    </div>
+
+    <nav class="navbar glass">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="assets/images/logo/ap-govt-logo.png" alt="AP Govt Logo" class="govt-logo">
+                <div class="nav-title">
+                    <h1>ECD Digital Growth Passport</h1>
+                    <span class="subtitle">Government of Andhra Pradesh</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="login.html" class="btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="register-container">
+        <div class="register-card glass">
+            <div class="register-header">
+                <img src="assets/images/logo/ap-govt-logo.png" alt="AP Govt Logo">
+                <h2>Parent Registration</h2>
+                <p>Register your child for ECD monitoring</p>
+            </div>
+
+            <!-- Progress Steps -->
+            <div class="progress-steps">
+                <span class="step active" id="step1">Child Info</span>
+                <span class="step" id="step2">Parent Info</span>
+                <span class="step" id="step3">Consent</span>
+                <span class="step" id="step4">Complete</span>
+            </div>
+
+            <!-- Step 1: Child Information -->
+            <div class="form-step active" id="step1-form">
+                <form id="childInfoForm">
+                    <div class="form-group">
+                        <label for="childName">Child's Full Name *</label>
+                        <input type="text" id="childName" name="childName" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="childDOB">Date of Birth *</label>
+                            <input type="date" id="childDOB" name="childDOB" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="childGender">Gender *</label>
+                            <select id="childGender" name="childGender" required>
+                                <option value="">Select</option>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="awcCode">AWC Code *</label>
+                        <input type="text" id="awcCode" name="awcCode" placeholder="e.g., 1001" required>
+                        <div class="info-text">Enter the Anganwadi Center code where your child is registered</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="district">District *</label>
+                        <select id="district" name="district" required>
+                            <option value="">Select District</option>
+                            <option value="Chittoor">Chittoor</option>
+                            <option value="Guntur">Guntur</option>
+                            <option value="Eluru">Eluru</option>
+                            <option value="Visakhapatnam">Visakhapatnam</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mandal">Mandal *</label>
+                        <input type="text" id="mandal" name="mandal" placeholder="e.g., Mandal_B" required>
+                    </div>
+                    
+                    <div class="button-group">
+                        <div></div>
+                        <button type="button" class="btn-primary" onclick="nextStep()">Next <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: Parent Information -->
+            <div class="form-step" id="step2-form">
+                <form id="parentInfoForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="parentName">Parent/Guardian Name *</label>
+                            <input type="text" id="parentName" name="parentName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="parentRelation">Relation to Child *</label>
+                            <select id="parentRelation" name="parentRelation" required>
+                                <option value="">Select</option>
+                                <option value="Mother">Mother</option>
+                                <option value="Father">Father</option>
+                                <option value="Guardian">Guardian</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Address *</label>
+                        <textarea id="address" name="address" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Back</button>
+                        <button type="button" class="btn-primary" onclick="nextStep()">Next <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 3: Consent -->
+            <div class="form-step" id="step3-form">
+                <form id="consentForm">
+                    <div class="consent-box">
+                        <label>
+                            <input type="checkbox" id="consent1" required>
+                            I agree to the terms and conditions of the ECD monitoring program
+                        </label>
+                    </div>
+                    
+                    <div class="consent-box">
+                        <label>
+                            <input type="checkbox" id="consent2" required>
+                            I consent to share my child's developmental data for monitoring and improvement
+                        </label>
+                    </div>
+                    
+                    <div class="consent-box">
+                        <label>
+                            <input type="checkbox" id="consent3" required>
+                            I understand that this is a screening tool and not a medical diagnosis
+                        </label>
+                    </div>
+                    
+                    <div class="consent-box">
+                        <label>
+                            <input type="checkbox" id="consent4">
+                            I would like to receive updates and recommendations via SMS/Email
+                        </label>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Back</button>
+                        <button type="button" class="btn-primary" onclick="submitRegistration()">Submit Registration <i class="fas fa-check"></i></button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 4: Success -->
+            <div class="form-step" id="step4-form">
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Registration Successful!</h3>
+                    <p>Your child has been registered. Your Child ID is:</p>
+                    <div class="child-id" id="generatedChildId">AP_ECD_00XXX</div>
+                    <p>Please save this ID for login access.</p>
+                    <p class="info-text">You will receive login credentials on your registered mobile number.</p>
+                    
+                    <div style="margin-top: 2rem;">
+                        <a href="login.html" class="btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> Proceed to Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer glass">
+        <div class="footer-content">
+            <div class="footer-left">
+                <img src="assets/images/logo/ap-govt-logo.png" alt="AP Govt Logo" class="footer-logo">
+                <p>© 2026 Government of Andhra Pradesh. All rights reserved.</p>
+            </div>
+            <div class="footer-right">
+                <p>Developed for ECD Innovation Hackathon</p>
+                <p>Version 2.0 | AI-Powered</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/theme.js"></script>
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        function updateSteps() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const step = document.getElementById(`step${i}`);
+                const form = document.getElementById(`step${i}-form`);
+                
+                if (i < currentStep) {
+                    step.className = 'step completed';
+                } else if (i === currentStep) {
+                    step.className = 'step active';
+                } else {
+                    step.className = 'step';
+                }
+                
+                if (i === currentStep) {
+                    form.classList.add('active');
+                } else {
+                    form.classList.remove('active');
+                }
+            }
+        }
+
+        function nextStep() {
+            // Validate current step
+            const currentForm = document.getElementById(`step${currentStep}-form`).querySelector('form');
+            if (currentForm && !currentForm.checkValidity()) {
+                currentForm.reportValidity();
+                return;
+            }
+            
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateSteps();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateSteps();
+            }
+        }
+
+        function submitRegistration() {
+            // Validate consent
+            if (!document.getElementById('consent1').checked || 
+                !document.getElementById('consent2').checked || 
+                !document.getElementById('consent3').checked) {
+                alert('Please agree to all required consents');
+                return;
+            }
+            
+            // Show loading
+            document.querySelector('.loading-skeleton').style.display = 'flex';
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Generate random Child ID
+                const randomNum = Math.floor(Math.random() * 9000) + 1000;
+                document.getElementById('generatedChildId').textContent = `AP_ECD_${randomNum}`;
+                
+                // Hide loading
+                document.querySelector('.loading-skeleton').style.display = 'none';
+                
+                // Go to success step
+                currentStep = 4;
+                updateSteps();
+                
+                // In production, send data to backend
+                const formData = {
+                    child: {
+                        name: document.getElementById('childName').value,
+                        dob: document.getElementById('childDOB').value,
+                        gender: document.getElementById('childGender').value,
+                        awc_code: document.getElementById('awcCode').value,
+                        district: document.getElementById('district').value,
+                        mandal: document.getElementById('mandal').value
+                    },
+                    parent: {
+                        name: document.getElementById('parentName').value,
+                        relation: document.getElementById('parentRelation').value,
+                        phone: document.getElementById('phone').value,
+                        email: document.getElementById('email').value,
+                        address: document.getElementById('address').value
+                    }
+                };
+                
+                console.log('Registration data:', formData);
+                
+                // Here you would send to backend
+                // fetch('http://localhost:5000/api/auth/register', {
+                //     method: 'POST',
+                //     headers: { 'Content-Type': 'application/json' },
+                //     body: JSON.stringify(formData)
+                // });
+                
+            }, 2000);
+        }
+
+        // Auto-fill AWC code from URL parameter
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const awcCode = urlParams.get('awc');
+            if (awcCode) {
+                document.getElementById('awcCode').value = awcCode;
+            }
+        });
+    </script>
+</body>
+</html>6

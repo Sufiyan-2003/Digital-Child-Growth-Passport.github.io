@@ -1,0 +1,852 @@
+<!-- frontend/login.html -->
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ECD Digital Growth Passport</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+   <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        :root {
+            /* Light Theme - Professional & Airy */
+            --bg-primary: linear-gradient(135deg, #f8faff 0%, #f0f4fe 100%);
+            --text-primary: #2c3e50;
+            --text-secondary: #5a6c7e;
+            --accent-primary: #4361ee;
+            --accent-secondary: #3a0ca3;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(67, 97, 238, 0.1);
+            --glass-shadow: 0 8px 32px rgba(67, 97, 238, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --navbar-bg: rgba(255, 255, 255, 0.85);
+            --hover-bg: rgba(67, 97, 238, 0.05);
+            --error-bg: rgba(239, 68, 68, 0.1);
+            --error-border: #ef4444;
+            --error-text: #ef4444;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --input-bg: rgba(255, 255, 255, 0.8);
+        }
+
+        [data-theme="dark"] {
+            /* Dark Theme - Professional & Subtle */
+            --bg-primary: linear-gradient(135deg, #1a2634 0%, #1e2a3a 100%);
+            --text-primary: #e9edf2;
+            --text-secondary: #9aaeb9;
+            --accent-primary: #5f7ef2;
+            --accent-secondary: #8b5cf6;
+            --glass-bg: rgba(30, 35, 48, 0.7);
+            --glass-border: rgba(95, 126, 242, 0.15);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            --card-bg: rgba(35, 47, 62, 0.9);
+            --navbar-bg: rgba(26, 38, 52, 0.9);
+            --hover-bg: rgba(95, 126, 242, 0.1);
+            --error-bg: rgba(239, 68, 68, 0.15);
+            --error-border: #ef4444;
+            --error-text: #f87171;
+            --success-color: #34d399;
+            --warning-color: #fbbf24;
+            --input-bg: rgba(35, 47, 62, 0.8);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .gradient-sphere {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(67, 97, 238, 0.05) 0%, rgba(58, 12, 163, 0.02) 70%);
+            border-radius: 50%;
+            top: -250px;
+            right: -100px;
+            animation: float 20s infinite;
+        }
+
+        .gradient-sphere-2 {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.04) 0%, rgba(67, 97, 238, 0.01) 70%);
+            border-radius: 50%;
+            bottom: -300px;
+            left: -200px;
+            animation: float 25s infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0.75rem 2rem;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .govt-logo {
+            height: 50px;
+            width: auto;
+            filter: drop-shadow(0 2px 4px rgba(67, 97, 238, 0.1));
+        }
+
+        .nav-title h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-title .subtitle {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            color: var(--text-secondary);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--hover-bg);
+            transform: rotate(15deg);
+            color: var(--accent-primary);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1rem 2rem;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            height: 40px;
+            width: auto;
+            filter: drop-shadow(0 2px 4px rgba(67, 97, 238, 0.1));
+        }
+
+        .footer-content p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            margin-top: 60px;
+            margin-bottom: 60px;
+        }
+
+        .login-card {
+            max-width: 450px;
+            width: 100%;
+            padding: 2.5rem;
+            border-radius: 30px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header img {
+            height: 80px;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 4px 6px rgba(67, 97, 238, 0.15));
+        }
+
+        .login-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-header p {
+            opacity: 0.8;
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(4px);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        .role-hint {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            opacity: 0.7;
+            font-style: italic;
+            color: var(--text-secondary);
+            padding-left: 0.5rem;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.85rem;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            opacity: 0.8;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            opacity: 1;
+            color: var(--accent-primary);
+            transform: translateX(-2px);
+        }
+
+        .back-link i {
+            margin-right: 0.5rem;
+            transition: transform 0.3s;
+        }
+
+        .back-link:hover i {
+            transform: translateX(-3px);
+        }
+
+        .demo-credentials {
+            margin-top: 2rem;
+            padding: 1.25rem;
+            border-radius: 16px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+        }
+
+        .demo-credentials h4 {
+            margin-bottom: 0.75rem;
+            color: var(--accent-primary);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .demo-credentials ul {
+            list-style: none;
+        }
+
+        .demo-credentials li {
+            margin-bottom: 0.5rem;
+            font-family: 'Inter', monospace;
+            padding: 0.35rem 0;
+            color: var(--text-secondary);
+            border-bottom: 1px dashed var(--glass-border);
+        }
+
+        .demo-credentials li:last-child {
+            border-bottom: none;
+        }
+
+        .demo-credentials li strong {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .error-message {
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error-text);
+            padding: 0.85rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+        }
+
+        .loading-skeleton {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            z-index: 2000;
+        }
+
+        .skeleton-card {
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(90deg, var(--glass-bg) 25%, var(--hover-bg) 50%, var(--glass-bg) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.5rem 1rem;
+            }
+
+            .nav-title h1 {
+                font-size: 1rem;
+            }
+
+            .nav-title .subtitle {
+                display: none;
+            }
+
+            .login-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .login-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .footer {
+                padding: 0.75rem 1rem;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 1rem;
+            }
+
+            .login-card {
+                padding: 1.5rem;
+            }
+
+            .demo-credentials {
+                padding: 1rem;
+            }
+
+            .demo-credentials li {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Additional Utility Classes */
+        .text-accent {
+            color: var(--accent-primary);
+        }
+
+        .text-success {
+            color: var(--success-color);
+        }
+
+        .text-warning {
+            color: var(--warning-color);
+        }
+
+        .text-error {
+            color: var(--error-text);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg">
+        <div class="gradient-sphere"></div>
+        <div class="gradient-sphere-2"></div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div class="loading-skeleton" id="loadingSkeleton">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+    </div>
+
+    <nav class="navbar glass">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="assets/images/logo/ap-govt-logo.png" alt="AP Govt Logo" class="govt-logo">
+                <div class="nav-title">
+                    <h1>ECD Digital Growth Passport</h1>
+                    <span class="subtitle">Government of Andhra Pradesh</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="login-container">
+        <div class="login-card glass">
+            <div class="login-header">
+                <img src="assets/images/logo/ap-govt-logo.png" alt="AP Govt Logo">
+                <h2>Welcome Back</h2>
+                <p>Select your role and login</p>
+            </div>
+            
+            <div id="errorContainer"></div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="role">Login as</label>
+                    <select id="role" name="role" required>
+                        <option value="">Select Role</option>
+                        <option value="state">State Admin</option>
+                        <option value="district">District Admin</option>
+                        <option value="mandal">Mandal Admin</option>
+                        <option value="supervisor">Supervisor</option>
+                        <option value="awc">AWC Worker</option>
+                        <option value="parent">Parent</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter username" required>
+                    <div class="role-hint" id="usernameHint"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter password (any)" required>
+                </div>
+                
+                <button type="submit" class="btn-primary login-btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            
+            <!-- Parent Registration Link (Hidden by default) -->
+            <div id="parentRegistrationContainer" style="display: none; text-align: center; margin: 1rem 0;">
+                <p style="opacity: 0.8; margin-bottom: 0.5rem;">New Parent? Register your child</p>
+                <a href="parent-register.html" class="btn-primary" style="background: #10b981; display: inline-flex; padding: 0.5rem 1.5rem;">
+                    <i class="fas fa-user-plus"></i> Register as Parent
+                </a>
+            </div>
+            
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+            
+            <div class="demo-credentials glass">
+                <h4>🎯 Demo Credentials (Use Any Password):</h4>
+                <ul>
+                    <li><strong>State Admin:</strong> state_admin</li>
+                    <li><strong>District Admin:</strong> district_Chittoor</li>
+                    <li><strong>Mandal Admin:</strong> mandal_Mandal_B</li>
+                    <li><strong>Supervisor:</strong> supervisor_1</li>
+                    <li><strong>AWC Worker:</strong> awc_1001</li>
+                    <li><strong>Parent:</strong> parent_AP_ECD_000001</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer glass">
+        <div class="footer-content">
+            <div class="footer-left">
+                <img src="assets/images/logo/ap-govt-logo.png" alt="AP Govt Logo" class="footer-logo">
+                <p>© 2026 Government of Andhra Pradesh. All rights reserved.</p>
+            </div>
+            <div class="footer-right">
+                <p>Developed for ECD Innovation Hackathon</p>
+                <p>Version 2.0 | AI-Powered</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme management
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            const updateThemeIcon = () => {
+                const themeToggle = document.getElementById('themeToggle');
+                if (!themeToggle) return;
+                const icon = themeToggle.querySelector('i');
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                icon.className = currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            };
+            
+            document.addEventListener('DOMContentLoaded', () => {
+                updateThemeIcon();
+                
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    const currentTheme = document.documentElement.getAttribute('data-theme');
+                    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    updateThemeIcon();
+                });
+            });
+        })();
+
+        // Login functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleSelect = document.getElementById('role');
+            const usernameInput = document.getElementById('username');
+            const usernameHint = document.getElementById('usernameHint');
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const errorContainer = document.getElementById('errorContainer');
+            
+            // Update username hint based on role
+            roleSelect.addEventListener('change', function() {
+                const role = this.value;
+                let hint = '';
+                let example = '';
+                
+                switch(role) {
+                    case 'state':
+                        hint = 'Use: state_admin';
+                        example = 'state_admin';
+                        break;
+                    case 'district':
+                        hint = 'Use: district_DistrictName (e.g., district_Chittoor)';
+                        example = 'district_Chittoor';
+                        break;
+                    case 'mandal':
+                        hint = 'Use: mandal_MandalName (e.g., mandal_Mandal_B)';
+                        example = 'mandal_Mandal_B';
+                        break;
+                    case 'supervisor':
+                        hint = 'Use: supervisor_any (e.g., supervisor_1)';
+                        example = 'supervisor_1';
+                        break;
+                    case 'awc':
+                        hint = 'Use: awc_AWCCode (e.g., awc_1001)';
+                        example = 'awc_1001';
+                        break;
+                    case 'parent':
+                        hint = 'Use: parent_ChildID (e.g., parent_AP_ECD_000001)';
+                        example = 'parent_AP_ECD_000001';
+                        break;
+                    default:
+                        hint = '';
+                        example = '';
+                }
+                
+                usernameHint.textContent = hint;
+                usernameInput.placeholder = example ? `e.g., ${example}` : 'Enter username';
+            });
+            
+            // Handle login
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Clear previous errors
+                errorContainer.innerHTML = '';
+                
+                const role = roleSelect.value;
+                const username = usernameInput.value.trim();
+                const password = document.getElementById('password').value;
+                
+                // Validation
+                if (!role) {
+                    showError('Please select a role');
+                    return;
+                }
+                
+                if (!username) {
+                    showError('Please enter username');
+                    return;
+                }
+                
+                // Show loading
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+                document.getElementById('loadingSkeleton').style.display = 'flex';
+                
+                try {
+                    console.log('Attempting login with:', { username, role });
+                    
+                    const response = await fetch('http://127.0.0.1:5000/api/auth/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify({ username, password })
+                    });
+                    
+                    const data = await response.json();
+                    console.log('Login response:', data);
+                    
+                    if (data.success) {
+                        // Store user info in session storage
+                        const userInfo = { 
+                            role: data.role, 
+                            username: username,
+                            timestamp: new Date().getTime()
+                        };
+                        sessionStorage.setItem('user', JSON.stringify(userInfo));
+                        
+                        // Small delay to ensure session is set
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                        
+                        // Redirect to appropriate dashboard
+                        const dashboardMap = {
+                               'state': 'dashboards/state.html',
+                               'district': 'dashboards/district.html',
+                               'mandal': 'dashboards/mandal.html',
+                               'supervisor': 'dashboards/supervisor.html',
+                               'awc': 'dashboards/awc.html',
+                               'parent': `dashboards/parent.html?id=${username.replace('parent_', '')}`
+                            };
+
+                        const targetUrl = dashboardMap[data.role];
+                        if (targetUrl) {
+                            console.log(`Redirecting to: ${targetUrl}`);
+                            window.location.href = targetUrl;
+                        } else {
+                            throw new Error('Unknown role');
+                        }
+                    } else {
+                        showError(data.error || 'Login failed. Check username format.');
+                        resetLoginButton();
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    showError('Cannot connect to server. Make sure backend is running on port 5000.');
+                    resetLoginButton();
+                } finally {
+                    document.getElementById('loadingSkeleton').style.display = 'none';
+                }
+            });
+            
+            function showError(message) {
+                errorContainer.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-circle"></i> ${message}</div>`;
+            }
+            
+            function resetLoginButton() {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+            }
+
+             // Show/hide parent registration based on role selection
+    document.getElementById('role').addEventListener('change', function() {
+        const parentContainer = document.getElementById('parentRegistrationContainer');
+        if (this.value === 'parent') {
+            parentContainer.style.display = 'block';
+        } else {
+            parentContainer.style.display = 'none';
+        }
+    });
+
+    // Also check on page load (for URL parameter auto-fill)
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const roleParam = urlParams.get('role');
+        if (roleParam === 'parent') {
+            document.getElementById('parentRegistrationContainer').style.display = 'block';
+        }
+    });
+            
+            // Auto-fill based on URL parameter (for quick testing)
+            const urlParams = new URLSearchParams(window.location.search);
+            const roleParam = urlParams.get('role');
+            if (roleParam) {
+                const roleMap = {
+                    'state': 'state_admin',
+                    'district': 'district_Chittoor',
+                    'mandal': 'mandal_Mandal_B',
+                    'supervisor': 'supervisor_1',
+                    'awc': 'awc_1001',
+                    'parent': 'parent_AP_ECD_000001'
+                };
+                
+                if (roleMap[roleParam]) {
+                    roleSelect.value = roleParam;
+                    usernameInput.value = roleMap[roleParam];
+                    // Trigger change event to update hint
+                    roleSelect.dispatchEvent(new Event('change'));
+                }
+            }
+        });
+    </script>
+</body>
+</html>

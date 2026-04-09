@@ -1,0 +1,160 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Andhra Pradesh ECD - Digital Growth Passport</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-sphere"></div>
+        <div class="gradient-sphere-2"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar glass">
+        <div class="nav-container">
+            <div class="nav-left">
+                <img src="assets/images/logo/ap-govt-logo.png" alt="AP Govt Logo" class="govt-logo">
+                <div class="nav-title">
+                    <h1>ECD Digital Growth Passport</h1>
+                    <span class="subtitle">Government of Andhra Pradesh</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="login.html" class="btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content glass">
+            <h1>Early Childhood Development</h1>
+            <h2>Longitudinal Monitoring System</h2>
+            <p>AI-Powered Tracking | Multi-Level Governance | Real-Time Insights</p>
+            <div class="hero-stats">
+                <div class="stat-card glass">
+                    <span class="stat-number" id="totalChildren">1,000+</span>
+                    <span class="stat-label">Children Registered</span>
+                </div>
+                <div class="stat-card glass">
+                    <span class="stat-number" id="totalDistricts">5</span>
+                    <span class="stat-label">Districts</span>
+                </div>
+                <div class="stat-card glass">
+                    <span class="stat-number" id="totalAWCs">50+</span>
+                    <span class="stat-label">AWC Centers</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <h2 class="section-title glass-title">Role-Based Dashboards</h2>
+        <div class="feature-grid">
+            <div class="feature-card glass" onclick="window.location.href='login.html?role=state'">
+                <i class="fas fa-landmark"></i>
+                <h3>State Admin</h3>
+                <p>Full access to all districts, high-level analytics</p>
+            </div>
+            <div class="feature-card glass" onclick="window.location.href='login.html?role=district'">
+                <i class="fas fa-city"></i>
+                <h3>District Admin</h3>
+                <p>District-wise monitoring and comparison</p>
+            </div>
+            <div class="feature-card glass" onclick="window.location.href='login.html?role=mandal'">
+                <i class="fas fa-map-marked-alt"></i>
+                <h3>Mandal Admin</h3>
+                <p>Track supervisor and AWC performance</p>
+            </div>
+            <div class="feature-card glass" onclick="window.location.href='login.html?role=supervisor'">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <h3>Supervisor</h3>
+                <p>Monitor multiple AWC centers</p>
+            </div>
+            <div class="feature-card glass" onclick="window.location.href='login.html?role=awc'">
+                <i class="fas fa-child"></i>
+                <h3>AWC Worker</h3>
+                <p>Daily child tracking and interventions</p>
+            </div>
+            <div class="feature-card glass" onclick="window.location.href='login.html?role=parent'">
+                <i class="fas fa-users"></i>
+                <h3>Parent</h3>
+                <p>Your child's development journey</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats -->
+    <section class="quick-stats">
+        <div class="stats-grid">
+            <div class="stat-item glass">
+                <i class="fas fa-exclamation-triangle" style="color: #ef4444"></i>
+                <div>
+                    <span class="stat-value" id="highRiskCount">245</span>
+                    <span class="stat-label">High Risk Children</span>
+                </div>
+            </div>
+            <div class="stat-item glass">
+                <i class="fas fa-check-circle" style="color: #10b981"></i>
+                <div>
+                    <span class="stat-value" id="improvedCount">432</span>
+                    <span class="stat-label">Improved After Intervention</span>
+                </div>
+            </div>
+            <div class="stat-item glass">
+                <i class="fas fa-calendar-check" style="color: #3b82f6"></i>
+                <div>
+                    <span class="stat-value" id="followupRate">78%</span>
+                    <span class="stat-label">Follow-up Compliance</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer glass">
+        <div class="footer-content">
+            <div class="footer-left">
+                <img src="assets/images/logo/ap-govt-logo.png" alt="AP Govt Logo" class="footer-logo">
+                <p>© 2026 Government of Andhra Pradesh. All rights reserved.</p>
+            </div>
+            <div class="footer-right">
+                <p>Developed for ECD Innovation Hackathon</p>
+                <p>Version 2.0 | AI-Powered</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Skeleton -->
+    <div class="loading-skeleton" id="loadingSkeleton">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

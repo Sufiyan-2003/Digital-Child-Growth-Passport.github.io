@@ -1,0 +1,2188 @@
+<!-- frontend/dashboards/awc.html -->
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWC Worker Dashboard - ECD Digital Growth Passport</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Same base styles as previous dashboards */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        :root {
+            /* Light Theme - Professional & Airy */
+            --bg-primary: linear-gradient(135deg, #f8faff 0%, #f0f4fe 100%);
+            --bg-secondary: #f8faff;
+            --text-primary: #2c3e50;
+            --text-secondary: #5a6c7e;
+            --accent-primary: #4361ee;
+            --accent-secondary: #3a0ca3;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(67, 97, 238, 0.1);
+            --glass-shadow: 0 8px 32px rgba(67, 97, 238, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --navbar-bg: rgba(255, 255, 255, 0.85);
+            --hover-bg: rgba(67, 97, 238, 0.05);
+            --sidebar-width: 280px;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --chart-grid: rgba(67, 97, 238, 0.1);
+        }
+
+        [data-theme="dark"] {
+            /* Dark Theme - Professional & Subtle */
+            --bg-primary: linear-gradient(135deg, #1a2634 0%, #1e2a3a 100%);
+            --bg-secondary: #1e2a3a;
+            --text-primary: #e9edf2;
+            --text-secondary: #9aaeb9;
+            --accent-primary: #5f7ef2;
+            --accent-secondary: #8b5cf6;
+            --glass-bg: rgba(30, 35, 48, 0.7);
+            --glass-border: rgba(95, 126, 242, 0.15);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            --card-bg: rgba(35, 47, 62, 0.85);
+            --navbar-bg: rgba(26, 38, 52, 0.9);
+            --hover-bg: rgba(95, 126, 242, 0.1);
+            --success-color: #34d399;
+            --warning-color: #fbbf24;
+            --danger-color: #f87171;
+            --chart-grid: rgba(95, 126, 242, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .gradient-sphere {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(67, 97, 238, 0.05) 0%, rgba(58, 12, 163, 0.02) 70%);
+            border-radius: 50%;
+            top: -250px;
+            right: -100px;
+            animation: float 20s infinite;
+        }
+
+        .gradient-sphere-2 {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.04) 0%, rgba(67, 97, 238, 0.01) 70%);
+            border-radius: 50%;
+            bottom: -300px;
+            left: -200px;
+            animation: float 25s infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+            background: var(--bg-secondary);
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s, transform 0.3s;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid var(--glass-border);
+            box-shadow: 4px 0 20px -5px rgba(0, 0, 0, 0.03);
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar.collapsed .sidebar-header h3,
+        .sidebar.collapsed .nav-item span,
+        .sidebar.collapsed .sidebar-footer span,
+        .sidebar.collapsed .awc-badge {
+            display: none;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .sidebar-logo {
+            height: 60px;
+            width: auto;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 2px 4px rgba(67, 97, 238, 0.1));
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .awc-badge {
+            background: var(--accent-primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            display: inline-block;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+            color: var(--accent-primary);
+        }
+
+        .nav-item:hover {
+            background: var(--hover-bg);
+            border-left-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        .nav-item:hover i {
+            transform: translateX(2px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(67, 97, 238, 0.08) 0%, transparent 100%);
+            border-left-color: var(--accent-primary);
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .nav-item.active i {
+            color: var(--accent-primary);
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--hover-bg);
+            transform: rotate(15deg);
+            color: var(--accent-primary);
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 0.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            width: 100%;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.05);
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        .logout-btn:hover i {
+            transform: rotate(180deg);
+        }
+
+        .logout-btn i {
+            transition: transform 0.3s;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s;
+            background: var(--bg-secondary);
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 80px;
+        }
+
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 10px;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-toggle:hover {
+            background: var(--hover-bg);
+            color: var(--accent-primary);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .date-time {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+        }
+
+        .user-info i {
+            color: var(--accent-primary);
+            font-size: 1.2rem;
+        }
+
+        .user-info span {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .dashboard-content {
+            padding: 2rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            padding: 1.5rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transition: all 0.3s;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.03);
+            cursor: pointer;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 20px 25px -5px rgba(67, 97, 238, 0.1);
+        }
+
+        .kpi-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1) 0%, rgba(58, 12, 163, 0.1) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--accent-primary);
+        }
+
+        .kpi-card:hover .kpi-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .kpi-info h3 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .kpi-info p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-card {
+            padding: 1.5rem;
+            border-radius: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-card h3 i {
+            color: var(--accent-primary);
+            margin-right: 0.5rem;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* Chart customization for both themes */
+        .chart-container canvas {
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.05));
+        }
+
+        /* Map container styling */
+        .map-container {
+            height: 400px;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            background: var(--card-bg);
+        }
+
+        .leaflet-container {
+            background: var(--bg-secondary) !important;
+        }
+
+        .leaflet-tile-pane {
+            filter: brightness(0.95) contrast(1.1);
+        }
+
+        [data-theme="dark"] .leaflet-tile-pane {
+            filter: brightness(0.7) contrast(1.2) grayscale(0.3);
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .leaflet-popup-tip {
+            background: var(--card-bg);
+        }
+
+        .table-section {
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .section-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-header h3 i {
+            color: var(--accent-primary);
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-icon {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:hover {
+            background: var(--hover-bg);
+            color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary-small {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--glass-border);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        tr {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        tr:hover {
+            background: var(--hover-bg);
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.high,
+        .badge.warning {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .badge.medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning-color);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .badge.low,
+        .badge.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .ai-section {
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .ai-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .ai-card {
+            padding: 1.5rem;
+            background: var(--glass-bg);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(4px);
+        }
+
+        .ai-card h4 {
+            margin-bottom: 1.25rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .priority-list {
+            list-style: none;
+        }
+
+        .priority-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .priority-list li:last-child {
+            border-bottom: none;
+        }
+
+        .priority-number {
+            width: 26px;
+            height: 26px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .child-profile-card {
+            background: var(--glass-bg);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s;
+        }
+
+        .child-profile-card:hover {
+            transform: translateX(5px);
+            border-color: var(--accent-primary);
+        }
+
+        .child-profile-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(67, 97, 238, 0.2);
+        }
+
+        .child-info h5 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .child-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .loading-skeleton {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            z-index: 2000;
+        }
+
+        .skeleton-card {
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(90deg, var(--glass-bg) 25%, var(--hover-bg) 50%, var(--glass-bg) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .search-input {
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            width: 250px;
+            font-size: 0.95rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background: var(--hover-bg);
+            color: var(--accent-primary);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: var(--hover-bg);
+            color: var(--danger-color);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--success-color);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            z-index: 1001;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.error {
+            background: var(--danger-color);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+            .sidebar .sidebar-header h3,
+            .sidebar .nav-item span,
+            .sidebar .sidebar-footer span,
+            .sidebar .awc-badge {
+                display: none;
+            }
+            .main-content {
+                margin-left: 80px;
+            }
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+                box-shadow: none;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+                box-shadow: 4px 0 30px rgba(67, 97, 238, 0.15);
+            }
+            .sidebar .sidebar-header h3,
+            .sidebar .nav-item span,
+            .sidebar .sidebar-footer span,
+            .sidebar .awc-badge {
+                display: block;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            .top-bar-right .date-time {
+                display: none;
+            }
+            .dashboard-content {
+                padding: 1rem;
+            }
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .search-input {
+                width: 100%;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg">
+        <div class="gradient-sphere"></div>
+        <div class="gradient-sphere-2"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/images/logo/ap-govt-logo.png" alt="AP Govt Logo" class="sidebar-logo">
+                <h3>AWC Worker</h3>
+                <div class="awc-badge" id="awcCode">AWC 1035</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a class="nav-item active" onclick="switchTab('overview')">
+                    <i class="fas fa-home"></i>
+                    <span>Overview</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('children')">
+                    <i class="fas fa-child"></i>
+                    <span>Children</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('assessments')">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Assessments</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('ai-priority')">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Priority</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('referrals')">
+                    <i class="fas fa-ambulance"></i>
+                    <span>Referrals</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('settings')">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="theme-toggle" id="sidebarThemeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar glass">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2>AWC Worker Dashboard</h2>
+                <div class="top-bar-right">
+                    <button class="btn-primary-small" onclick="openNewbornModal()" style="margin-right: 1rem;">
+                        <i class="fas fa-baby"></i> Register Newborn
+                    </button>
+                    <span class="date-time" id="currentDateTime"></span>
+                    <div class="user-info" id="userInfo">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content" id="dashboardContent">
+                <!-- Overview Tab -->
+                <div id="overview-tab">
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card glass" onclick="switchTab('children')">
+                            <div class="kpi-icon">
+                                <i class="fas fa-child"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <h3 id="totalChildren">0</h3>
+                                <p>Total Children</p>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card glass" onclick="filterChildren('high-risk')">
+                            <div class="kpi-icon" style="background: rgba(239, 68, 68, 0.1)">
+                                <i class="fas fa-exclamation-triangle" style="color: #ef4444"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <h3 id="highRiskChildren">0</h3>
+                                <p>High Risk</p>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card glass" onclick="viewTodayVisits()">
+                            <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.1)">
+                                <i class="fas fa-calendar-check" style="color: #10b981"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <h3 id="todayVisits">0</h3>
+                                <p>Today's Visits</p>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card glass" onclick="filterChildren('followup')">
+                            <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.1)">
+                                <i class="fas fa-clock" style="color: #f59e0b"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <h3 id="pendingFollowups">0</h3>
+                                <p>Pending Follow-ups</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="charts-row">
+                        <div class="chart-card glass">
+                            <h3>Delay Distribution</h3>
+                            <div class="chart-container">
+                                <canvas id="delayChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card glass">
+                            <h3>Referral Status</h3>
+                            <div class="chart-container">
+                                <canvas id="referralChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Priority -->
+                    <div class="ai-section glass">
+                        <h3>Today's Priority Children</h3>
+                        <div id="priorityChildrenList" style="margin-top: 1rem;">
+                            <!-- Priority list will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Children Tab (Hidden by default) -->
+                <div id="children-tab" style="display: none;">
+                    <div class="table-section glass">
+                        <div class="section-header">
+                            <h3>Children List</h3>
+                            <div class="section-actions">
+                                <input type="text" placeholder="Search child..." id="childSearch" class="search-input">
+                                <button class="btn-icon" onclick="exportChildren()" title="Export to CSV">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button class="btn-icon" onclick="refreshData()" title="Refresh">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                                <button class="btn-primary-small" onclick="openNewbornModal()">
+                                    <i class="fas fa-plus"></i> Register New
+                                </button>
+                            </div>
+                        </div>
+                        <div class="filter-buttons">
+                            <button class="filter-btn active" onclick="filterChildren('all')">All</button>
+                            <button class="filter-btn" onclick="filterChildren('high-risk')">High Risk</button>
+                            <button class="filter-btn" onclick="filterChildren('followup')">Due Follow-up</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="childrenTable">
+                                <thead>
+                                    <tr>
+                                        <th>Child ID</th>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>Delays</th>
+                                        <th>Risk</th>
+                                        <th>Last Visit</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="childrenTableBody">
+                                    <tr>
+                                        <td colspan="9" style="text-align: center;">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assessments Tab (Hidden by default) -->
+                <div id="assessments-tab" style="display: none;">
+                    <div class="table-section glass">
+                        <div class="section-header">
+                            <h3>Pending Assessments</h3>
+                            <button class="btn-primary-small" onclick="refreshAssessments()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="table-responsive" style="margin-top: 1rem;">
+                            <table id="assessmentsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Child ID</th>
+                                        <th>Name</th>
+                                        <th>Due Date</th>
+                                        <th>Assessment Type</th>
+                                        <th>Priority</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assessmentsTableBody">
+                                    <tr>
+                                        <td>AP_ECD_000042</td>
+                                        <td>Baby Girl Sharma</td>
+                                        <td>2026-02-20</td>
+                                        <td>Developmental</td>
+                                        <td><span class="badge high">High</span></td>
+                                        <td><button class="btn-primary-small" onclick="startAssessment('AP_ECD_000042')">Start</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>AP_ECD_000059</td>
+                                        <td>Baby Boy Kumar</td>
+                                        <td>2026-02-21</td>
+                                        <td>Nutrition</td>
+                                        <td><span class="badge medium">Medium</span></td>
+                                        <td><button class="btn-primary-small" onclick="startAssessment('AP_ECD_000059')">Start</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>AP_ECD_000188</td>
+                                        <td>Baby Girl Patel</td>
+                                        <td>2026-02-18</td>
+                                        <td>Follow-up</td>
+                                        <td><span class="badge high">High</span></td>
+                                        <td><button class="btn-primary-small" onclick="startAssessment('AP_ECD_000188')">Start</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Priority Tab (Hidden by default) -->
+                <div id="ai-priority-tab" style="display: none;">
+                    <div class="ai-section glass">
+                        <div class="section-header">
+                            <h3>AI-Priority Children</h3>
+                            <button class="btn-primary-small" onclick="refreshAIPriority()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div style="margin-top: 1rem;" id="aiPriorityList">
+                            <!-- AI priority list will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Referrals Tab (Hidden by default) -->
+                <div id="referrals-tab" style="display: none;">
+                    <div class="table-section glass">
+                        <div class="section-header">
+                            <h3>Referral Tracking</h3>
+                            <button class="btn-primary-small" onclick="createReferral()">
+                                <i class="fas fa-plus"></i> New Referral
+                            </button>
+                        </div>
+                        <div class="table-responsive" style="margin-top: 1rem;">
+                            <table id="referralsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Child ID</th>
+                                        <th>Name</th>
+                                        <th>Referral Type</th>
+                                        <th>Reason</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Follow-up</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="referralsTableBody">
+                                    <tr>
+                                        <td>AP_ECD_000042</td>
+                                        <td>Baby Girl Sharma</td>
+                                        <td>DEIC</td>
+                                        <td>Multiple delays</td>
+                                        <td>2026-02-10</td>
+                                        <td><span class="badge warning">Pending</span></td>
+                                        <td><button class="btn-primary-small" onclick="updateReferral('AP_ECD_000042')">Update</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>AP_ECD_000059</td>
+                                        <td>Baby Boy Kumar</td>
+                                        <td>NRC</td>
+                                        <td>Severe malnutrition</td>
+                                        <td>2026-02-08</td>
+                                        <td><span class="badge success">Completed</span></td>
+                                        <td><button class="btn-primary-small" onclick="viewReferral('AP_ECD_000059')">View</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>AP_ECD_000188</td>
+                                        <td>Baby Girl Patel</td>
+                                        <td>PHC</td>
+                                        <td>Anemia</td>
+                                        <td>2026-02-12</td>
+                                        <td><span class="badge medium">Under Treatment</span></td>
+                                        <td><button class="btn-primary-small" onclick="updateReferral('AP_ECD_000188')">Update</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Tab (Hidden by default) -->
+                <!-- Settings Tab (Hidden by default) -->
+<div id="settings-tab" style="display: none;">
+    <div class="table-section glass">
+        <div class="section-header">
+            <h3>AWC Settings</h3>
+            <button class="btn-primary-small" onclick="resetSettings()">
+                <i class="fas fa-undo"></i> Reset
+            </button>
+        </div>
+        <div style="margin-top: 1.5rem;">
+            <div class="form-group">
+                <label>AWC Code:</label>
+                <input type="text" id="awcCodeSetting" value="1035" readonly>
+            </div>
+            <div class="form-group">
+                <label>AWC Name:</label>
+                <input type="text" id="awcNameSetting" value="Anganwadi Center 1035">
+            </div>
+            <div class="form-group">
+                <label>Worker Name:</label>
+                <input type="text" id="workerNameSetting" value="Sunita Devi">
+            </div>
+            
+            <!-- Properly aligned checkboxes with consistent styling -->
+            <div style="margin: 1.5rem 0;">
+                <div style="display: flex; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--glass-border);">
+                    <div style="width: 30px; display: flex; justify-content: center;">
+                        <input type="checkbox" id="dailyReminders" checked onchange="saveSetting('dailyReminders')" style="width: 18px; height: 18px; cursor: pointer;">
+                    </div>
+                    <label for="dailyReminders" style="flex: 1; font-size: 1rem; color: var(--text-primary); cursor: pointer; margin-left: 0.5rem;">
+                        Daily task reminders
+                    </label>
+                </div>
+                
+                <div style="display: flex; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--glass-border);">
+                    <div style="width: 30px; display: flex; justify-content: center;">
+                        <input type="checkbox" id="offlineMode" onchange="saveSetting('offlineMode')" style="width: 18px; height: 18px; cursor: pointer;">
+                    </div>
+                    <label for="offlineMode" style="flex: 1; font-size: 1rem; color: var(--text-primary); cursor: pointer; margin-left: 0.5rem;">
+                        Offline mode <span style="color: var(--text-secondary); font-size: 0.9rem;">(save data locally)</span>
+                    </label>
+                </div>
+                
+                <div style="display: flex; align-items: center; padding: 0.75rem 0;">
+                    <div style="width: 30px; display: flex; justify-content: center;">
+                        <input type="checkbox" id="autoSync" checked onchange="saveSetting('autoSync')" style="width: 18px; height: 18px; cursor: pointer;">
+                    </div>
+                    <label for="autoSync" style="flex: 1; font-size: 1rem; color: var(--text-primary); cursor: pointer; margin-left: 0.5rem;">
+                        Auto-sync data
+                    </label>
+                </div>
+            </div>
+            
+            <button class="btn-primary" onclick="saveSettings()" style="margin-top: 1rem;">
+                <i class="fas fa-save" style="margin-right: 0.5rem;"></i> Save Settings
+            </button>
+        </div>
+    </div>
+</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Newborn Registration Modal -->
+    <div class="modal" id="newbornModal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>Register Newborn Baby</h2>
+                <button class="modal-close" onclick="closeNewbornModal()">&times;</button>
+            </div>
+            <form id="newbornForm" onsubmit="registerNewborn(event)">
+                <div class="form-group">
+                    <label>Baby's Full Name *</label>
+                    <input type="text" id="babyName" required placeholder="Enter baby's full name">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date of Birth *</label>
+                        <input type="date" id="dob" required max="">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender *</label>
+                        <select id="gender" required>
+                            <option value="">Select</option>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                            <option value="O">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Birth Weight (kg) *</label>
+                        <input type="number" id="birthWeight" step="0.01" min="0.5" max="5" required placeholder="e.g., 2.8">
+                    </div>
+                    <div class="form-group">
+                        <label>Birth Length (cm)</label>
+                        <input type="number" id="birthLength" step="0.1" min="30" max="60" placeholder="e.g., 48">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mother's Name *</label>
+                    <input type="text" id="motherName" required placeholder="Enter mother's full name">
+                </div>
+
+                <div class="form-group">
+                    <label>Father's Name</label>
+                    <input type="text" id="fatherName" placeholder="Enter father's full name">
+                </div>
+
+                <div class="form-group">
+                    <label>Contact Number *</label>
+                    <input type="tel" id="contact" required pattern="[0-9]{10}" placeholder="10-digit mobile number">
+                </div>
+
+                <div class="form-group">
+                    <label>Address *</label>
+                    <textarea id="address" required rows="2" placeholder="Complete address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Birth Place</label>
+                    <select id="birthPlace">
+                        <option value="home">Home</option>
+                        <option value="hospital">Hospital</option>
+                        <option value="phc">PHC</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Any Complications at Birth?</label>
+                    <textarea id="complications" rows="2" placeholder="Describe any complications (if none, leave blank)"></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Register Baby
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Loading Skeleton -->
+    <div class="loading-skeleton" id="loadingSkeleton">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+    </div>
+
+    <script>
+        // State management
+        let dashboardData = null;
+        let charts = {};
+        let currentAWC = '1035';
+        let currentTab = 'overview';
+        let childrenData = [];
+        let newborns = [];
+        let settings = {};
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            loadDashboardData();
+            loadNewborns();
+            loadSettings();
+            setupEventListeners();
+            startRealTimeUpdates();
+            
+            // Set max date for DOB (today)
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dob').max = today;
+        });
+
+        function initializeDashboard() {
+            // Get AWC from URL or session
+            const urlParams = new URLSearchParams(window.location.search);
+            const awc = urlParams.get('code');
+            if (awc) {
+                currentAWC = awc;
+            }
+            document.getElementById('awcCode').textContent = `AWC ${currentAWC}`;
+            document.getElementById('awcCodeSetting').value = currentAWC;
+            
+            // Load user info
+            const userStr = sessionStorage.getItem('user');
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                document.getElementById('userInfo').innerHTML = `
+                    <i class="fas fa-user-circle"></i>
+                    <span>AWC Worker: ${currentAWC}</span>
+                `;
+            } else {
+                // Mock user
+                document.getElementById('userInfo').innerHTML = `
+                    <i class="fas fa-user-circle"></i>
+                    <span>AWC Worker: ${currentAWC}</span>
+                `;
+            }
+
+            // Set theme
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('menuToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('collapsed');
+            });
+
+            document.getElementById('sidebarThemeToggle').addEventListener('click', toggleTheme);
+
+            const searchInput = document.getElementById('childSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', debounce(handleSearch, 500));
+            }
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon();
+            showToast(`Theme changed to ${newTheme} mode`);
+        }
+
+        function updateThemeIcon() {
+            const theme = document.documentElement.getAttribute('data-theme');
+            const icon = document.querySelector('#sidebarThemeToggle i');
+            if (icon) {
+                icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Hide all tabs
+            document.getElementById('overview-tab').style.display = 'none';
+            document.getElementById('children-tab').style.display = 'none';
+            document.getElementById('assessments-tab').style.display = 'none';
+            document.getElementById('ai-priority-tab').style.display = 'none';
+            document.getElementById('referrals-tab').style.display = 'none';
+            document.getElementById('settings-tab').style.display = 'none';
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').style.display = 'block';
+            
+            // Refresh data for specific tabs
+            if (tabName === 'children') {
+                updateChildrenTable(childrenData);
+            } else if (tabName === 'ai-priority') {
+                updateAIPriorityList();
+            }
+        }
+
+        // Newborn Registration Functions
+        function openNewbornModal() {
+            document.getElementById('newbornModal').classList.add('active');
+            // Set default DOB to today
+            document.getElementById('dob').value = new Date().toISOString().split('T')[0];
+        }
+
+        function closeNewbornModal() {
+            document.getElementById('newbornModal').classList.remove('active');
+            document.getElementById('newbornForm').reset();
+        }
+
+        function generateBabyID() {
+            // Format: AP_ECD_ + AWC Code + _ + Sequential Number + Random Char
+            const prefix = 'AP_ECD';
+            const awcCode = currentAWC.padStart(4, '0');
+            const sequential = (childrenData.length + 1).toString().padStart(3, '0');
+            const randomChar = String.fromCharCode(65 + Math.floor(Math.random() * 26)); // Random A-Z
+            
+            return `${prefix}_${awcCode}_${sequential}${randomChar}`;
+        }
+
+        function calculateAgeInMonths(dob) {
+            const birthDate = new Date(dob);
+            const today = new Date();
+            let months = (today.getFullYear() - birthDate.getFullYear()) * 12;
+            months -= birthDate.getMonth();
+            months += today.getMonth();
+            return months <= 0 ? 0 : months;
+        }
+
+        function registerNewborn(event) {
+            event.preventDefault();
+            
+            // Get form values
+            const babyData = {
+                id: generateBabyID(),
+                name: document.getElementById('babyName').value.trim(),
+                dob: document.getElementById('dob').value,
+                gender: document.getElementById('gender').value,
+                birthWeight: parseFloat(document.getElementById('birthWeight').value),
+                birthLength: document.getElementById('birthLength').value ? parseFloat(document.getElementById('birthLength').value) : null,
+                motherName: document.getElementById('motherName').value.trim(),
+                fatherName: document.getElementById('fatherName').value.trim() || null,
+                contact: document.getElementById('contact').value,
+                address: document.getElementById('address').value.trim(),
+                birthPlace: document.getElementById('birthPlace').value,
+                complications: document.getElementById('complications').value.trim() || null,
+                registrationDate: new Date().toISOString().split('T')[0],
+                awcCode: currentAWC,
+                age: calculateAgeInMonths(document.getElementById('dob').value),
+                delays: 0,
+                risk: 'Low',
+                last_visit: new Date().toISOString().split('T')[0],
+                followup_due: false,
+                status: 'Active'
+            };
+
+            // Validate required fields
+            if (!babyData.name || !babyData.dob || !babyData.gender || !babyData.birthWeight || !babyData.motherName || !babyData.contact || !babyData.address) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+
+            // Validate contact number
+            if (!/^\d{10}$/.test(babyData.contact)) {
+                showToast('Please enter a valid 10-digit contact number', 'error');
+                return;
+            }
+
+            // Add to children data
+            childrenData.push({
+                id: babyData.id,
+                name: babyData.name,
+                age: babyData.age,
+                gender: babyData.gender,
+                delays: 0,
+                risk: 'Low',
+                last_visit: babyData.last_visit,
+                followup_due: false
+            });
+
+            // Save to newborns array
+            newborns.push(babyData);
+            
+            // Save to localStorage (simulating JSON file)
+            saveNewbornsToStorage();
+            
+            // Update UI
+            updateDashboardUI(dashboardData);
+            updateChildrenTable(childrenData);
+            
+            // Close modal and show success
+            closeNewbornModal();
+            showToast(`Baby registered successfully! ID: ${babyData.id}`);
+            
+            // Log to console (simulating JSON file save)
+            console.log('Newborn registered:', babyData);
+            console.log('All newborns:', newborns);
+        }
+
+        function saveNewbornsToStorage() {
+            localStorage.setItem(`newborns_${currentAWC}`, JSON.stringify(newborns));
+            localStorage.setItem(`children_${currentAWC}`, JSON.stringify(childrenData));
+        }
+
+        function loadNewborns() {
+            const saved = localStorage.getItem(`newborns_${currentAWC}`);
+            if (saved) {
+                newborns = JSON.parse(saved);
+            }
+            
+            const savedChildren = localStorage.getItem(`children_${currentAWC}`);
+            if (savedChildren) {
+                childrenData = JSON.parse(savedChildren);
+            }
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem(`settings_${currentAWC}`);
+            if (saved) {
+                settings = JSON.parse(saved);
+                document.getElementById('awcNameSetting').value = settings.awcName || 'Anganwadi Center 1035';
+                document.getElementById('workerNameSetting').value = settings.workerName || 'Sunita Devi';
+                document.getElementById('dailyReminders').checked = settings.dailyReminders !== false;
+                document.getElementById('offlineMode').checked = settings.offlineMode || false;
+                document.getElementById('autoSync').checked = settings.autoSync !== false;
+            }
+        }
+
+        function saveSetting(setting) {
+            settings[setting] = document.getElementById(setting).checked;
+        }
+
+        async function loadDashboardData() {
+            showLoading();
+            
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // If no children data loaded from storage, use mock data
+                if (childrenData.length === 0) {
+                    childrenData = [
+                        { id: 'AP_ECD_000001', name: 'Baby Girl Sharma', age: 62, gender: 'F', delays: 0, risk: 'Low', last_visit: '2026-02-10', followup_due: false },
+                        { id: 'AP_ECD_000002', name: 'Baby Boy Kumar', age: 17, gender: 'M', delays: 0, risk: 'Low', last_visit: '2026-02-12', followup_due: false },
+                        { id: 'AP_ECD_000003', name: 'Baby Boy Singh', age: 9, gender: 'M', delays: 2, risk: 'Medium', last_visit: '2026-02-01', followup_due: true },
+                        { id: 'AP_ECD_000042', name: 'Baby Girl Patel', age: 28, gender: 'F', delays: 3, risk: 'High', last_visit: '2026-02-05', followup_due: true },
+                        { id: 'AP_ECD_000059', name: 'Baby Boy Reddy', age: 32, gender: 'M', delays: 3, risk: 'High', last_visit: '2026-02-07', followup_due: true },
+                        { id: 'AP_ECD_000188', name: 'Baby Girl Iyer', age: 55, gender: 'F', delays: 3, risk: 'High', last_visit: '2026-02-03', followup_due: true },
+                        { id: 'AP_ECD_000296', name: 'Baby Boy Khan', age: 1, gender: 'M', delays: 3, risk: 'High', last_visit: '2026-02-08', followup_due: false },
+                        { id: 'AP_ECD_000383', name: 'Baby Boy Das', age: 19, gender: 'M', delays: 3, risk: 'High', last_visit: '2026-02-04', followup_due: true },
+                        { id: 'AP_ECD_000670', name: 'Baby Boy Gupta', age: 59, gender: 'M', delays: 3, risk: 'High', last_visit: '2026-02-06', followup_due: true },
+                        { id: 'AP_ECD_000780', name: 'Baby Girl Verma', age: 22, gender: 'F', delays: 4, risk: 'High', last_visit: '2026-02-09', followup_due: true },
+                        { id: 'AP_ECD_000807', name: 'Baby Boy Malhotra', age: 23, gender: 'M', delays: 4, risk: 'High', last_visit: '2026-02-02', followup_due: true },
+                        { id: 'AP_ECD_000815', name: 'Baby Girl Joshi', age: 71, gender: 'F', delays: 3, risk: 'High', last_visit: '2026-02-11', followup_due: false },
+                        { id: 'AP_ECD_000853', name: 'Baby Girl Nair', age: 18, gender: 'F', delays: 3, risk: 'High', last_visit: '2026-02-13', followup_due: false }
+                    ];
+                }
+                
+                dashboardData = {
+                    total_children: childrenData.length,
+                    high_risk_count: childrenData.filter(c => c.risk === 'High').length,
+                    today_visits: 3,
+                    pending_followups: childrenData.filter(c => c.followup_due).length,
+                    children: childrenData
+                };
+                
+                updateDashboardUI(dashboardData);
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showToast('Error loading dashboard data', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function updateDashboardUI(data) {
+            // Update KPI cards
+            document.getElementById('totalChildren').textContent = data.total_children;
+            document.getElementById('highRiskChildren').textContent = data.high_risk_count;
+            document.getElementById('todayVisits').textContent = data.today_visits;
+            document.getElementById('pendingFollowups').textContent = data.pending_followups;
+            
+            // Update charts
+            updateDelayChart();
+            updateReferralChart();
+            
+            // Update priority list
+            updatePriorityList();
+            
+            // Update children table
+            updateChildrenTable(data.children);
+            
+            // Update AI priority list
+            updateAIPriorityList();
+        }
+
+        function updateDelayChart() {
+            const ctx = document.getElementById('delayChart').getContext('2d');
+            
+            if (charts.delay) {
+                charts.delay.destroy();
+            }
+            
+            const delays = childrenData.reduce((acc, child) => {
+                if (child.delays === 0) acc[0] = (acc[0] || 0) + 1;
+                else if (child.delays === 1) acc[1] = (acc[1] || 0) + 1;
+                else if (child.delays === 2) acc[2] = (acc[2] || 0) + 1;
+                else if (child.delays === 3) acc[3] = (acc[3] || 0) + 1;
+                else acc['4+'] = (acc['4+'] || 0) + 1;
+                return acc;
+            }, {});
+            
+            charts.delay = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['No Delay', '1 Delay', '2 Delays', '3 Delays', '4+ Delays'],
+                    datasets: [{
+                        label: 'Number of Children',
+                        data: [delays[0] || 0, delays[1] || 0, delays[2] || 0, delays[3] || 0, delays['4+'] || 0],
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#7f1d1d'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(67, 97, 238, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateReferralChart() {
+            const ctx = document.getElementById('referralChart').getContext('2d');
+            
+            if (charts.referral) {
+                charts.referral.destroy();
+            }
+            
+            charts.referral = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'Completed', 'Under Treatment'],
+                    datasets: [{
+                        data: [3, 5, 2],
+                        backgroundColor: ['#f59e0b', '#10b981', '#3b82f6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function updatePriorityList() {
+            const container = document.getElementById('priorityChildrenList');
+            const highRisk = childrenData.filter(c => c.risk === 'High' && c.followup_due).slice(0, 5);
+            
+            let html = '';
+            highRisk.forEach((child, index) => {
+                html += `
+                    <div class="child-profile-card" onclick="viewChild('${child.id}')">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div class="profile-pic">${child.name.split(' ').pop().charAt(0)}</div>
+                            <div>
+                                <div style="font-weight: 600;">${child.name}</div>
+                                <div style="font-size: 0.9rem; opacity: 0.8;">${child.id} | ${child.age} months | ${child.delays} delays</div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="badge high">High Risk</span>
+                            <button class="btn-icon" onclick="event.stopPropagation(); scheduleVisit('${child.id}')" style="margin-left: 0.5rem;">
+                                <i class="fas fa-calendar-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html || '<p style="text-align: center; padding: 2rem;">No priority children today</p>';
+        }
+
+        function updateChildrenTable(children) {
+            const tbody = document.getElementById('childrenTableBody');
+            let html = '';
+            
+            children.forEach(child => {
+                const riskClass = child.risk.toLowerCase();
+                html += `
+                    <tr onclick="viewChild('${child.id}')">
+                        <td><strong>${child.id}</strong></td>
+                        <td>${child.name || 'Unknown'}</td>
+                        <td>${child.age} months</td>
+                        <td>${child.gender === 'F' ? 'Female' : child.gender === 'M' ? 'Male' : 'Other'}</td>
+                        <td>${child.delays}</td>
+                        <td><span class="badge ${riskClass}">${child.risk}</span></td>
+                        <td>${child.last_visit}</td>
+                        <td>${child.followup_due ? '<span class="badge warning">Due</span>' : '<span class="badge success">OK</span>'}</td>
+                        <td>
+                            <button class="btn-icon" onclick="event.stopPropagation(); scheduleVisit('${child.id}')" title="Schedule Visit">
+                                <i class="fas fa-calendar-plus"></i>
+                            </button>
+                            <button class="btn-icon" onclick="event.stopPropagation(); viewChild('${child.id}')" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        function updateAIPriorityList() {
+            const container = document.getElementById('aiPriorityList');
+            
+            // Get top 5 high-risk children
+            const highRisk = childrenData.filter(c => c.risk === 'High').sort((a, b) => b.delays - a.delays).slice(0, 5);
+            
+            let html = '<div class="ai-grid">';
+            highRisk.forEach((child, index) => {
+                const score = 95 - (index * 8);
+                html += `
+                    <div class="ai-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span class="priority-number">${index + 1}</span>
+                            <span class="badge high">Score: ${score}</span>
+                        </div>
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">${child.name}</div>
+                        <div style="font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            <div>ID: ${child.id}</div>
+                            <div>Age: ${child.age} months</div>
+                            <div>Delays: ${child.delays}</div>
+                        </div>
+                        <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                            <button class="btn-primary-small" onclick="scheduleVisit('${child.id}')">Schedule</button>
+                            <button class="btn-icon" onclick="viewChild('${child.id}')" title="View Details">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html || '<p style="text-align: center; padding: 2rem;">No AI priority children at this time</p>';
+        }
+
+        function filterChildren(type) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter data
+            let filtered = childrenData;
+            if (type === 'high-risk') {
+                filtered = childrenData.filter(c => c.risk === 'High');
+                showToast(`Showing ${filtered.length} high-risk children`);
+            } else if (type === 'followup') {
+                filtered = childrenData.filter(c => c.followup_due);
+                showToast(`Showing ${filtered.length} children due for follow-up`);
+            } else {
+                showToast(`Showing all ${filtered.length} children`);
+            }
+            
+            updateChildrenTable(filtered);
+        }
+
+        function handleSearch(e) {
+            const query = e.target.value.toLowerCase();
+            const filtered = childrenData.filter(child => 
+                child.id.toLowerCase().includes(query) || 
+                (child.name && child.name.toLowerCase().includes(query))
+            );
+            updateChildrenTable(filtered);
+            
+            if (query.length > 0) {
+                showToast(`Found ${filtered.length} matching children`);
+            }
+        }
+
+        function viewChild(childId) {
+            window.location.href = `parent.html?id=${childId}`;
+        }
+
+        function scheduleVisit(childId) {
+            const child = childrenData.find(c => c.id === childId);
+            const date = prompt(`Enter visit date for ${child.name} (YYYY-MM-DD):`, new Date().toISOString().split('T')[0]);
+            if (date) {
+                child.last_visit = date;
+                child.followup_due = false;
+                saveNewbornsToStorage();
+                updateChildrenTable(childrenData);
+                showToast(`Visit scheduled for ${child.name} on ${date}`);
+            }
+        }
+
+        function startAssessment(childId) {
+            const child = childrenData.find(c => c.id === childId);
+            showToast(`Starting assessment for ${child.name}`);
+            // Navigate to assessment page
+            window.location.href = `assessment.html?id=${childId}`;
+        }
+
+        function createReferral() {
+            const childId = prompt('Enter Child ID for referral:');
+            if (childId) {
+                showToast(`Creating referral for ${childId}`);
+                // Open referral modal
+            }
+        }
+
+        function updateReferral(childId) {
+            const child = childrenData.find(c => c.id === childId);
+            showToast(`Updating referral for ${child.name}`);
+        }
+
+        function viewReferral(childId) {
+            viewChild(childId);
+        }
+
+        function refreshAssessments() {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                showToast('Assessments refreshed');
+            }, 1000);
+        }
+
+        function refreshAIPriority() {
+            showLoading();
+            setTimeout(() => {
+                updateAIPriorityList();
+                hideLoading();
+                showToast('AI Priority list refreshed');
+            }, 1000);
+        }
+
+        function viewTodayVisits() {
+            showToast('Showing today\'s scheduled visits');
+            filterChildren('followup');
+        }
+
+        function exportChildren() {
+            let csv = 'Child ID,Name,Age (months),Gender,Delays,Risk,Last Visit,Follow-up Due\n';
+            childrenData.forEach(child => {
+                csv += `${child.id},${child.name || 'Unknown'},${child.age},${child.gender},${child.delays},${child.risk},${child.last_visit},${child.followup_due}\n`;
+            });
+            
+            downloadCSV(csv, `awc_${currentAWC}_children_${new Date().toISOString().split('T')[0]}.csv`);
+            showToast('Children data exported successfully');
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function saveSettings() {
+            settings = {
+                awcName: document.getElementById('awcNameSetting').value,
+                workerName: document.getElementById('workerNameSetting').value,
+                dailyReminders: document.getElementById('dailyReminders').checked,
+                offlineMode: document.getElementById('offlineMode').checked,
+                autoSync: document.getElementById('autoSync').checked
+            };
+            
+            localStorage.setItem(`settings_${currentAWC}`, JSON.stringify(settings));
+            showToast('Settings saved successfully!');
+        }
+
+        function resetSettings() {
+            if (confirm('Reset settings to default?')) {
+                document.getElementById('awcNameSetting').value = 'Anganwadi Center 1035';
+                document.getElementById('workerNameSetting').value = 'Sunita Devi';
+                document.getElementById('dailyReminders').checked = true;
+                document.getElementById('offlineMode').checked = false;
+                document.getElementById('autoSync').checked = true;
+                
+                saveSettings();
+                showToast('Settings reset to default');
+            }
+        }
+
+        function refreshData() {
+            loadDashboardData();
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type === 'error' ? 'error' : '');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function showLoading() {
+            document.getElementById('loadingSkeleton').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingSkeleton').style.display = 'none';
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        function startRealTimeUpdates() {
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('currentDateTime').textContent = 
+                    now.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+            }, 1000);
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.clear();
+                window.location.href = '../login.html';
+            }
+        }
+    </script>
+</body>
+</html>
